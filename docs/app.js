@@ -654,7 +654,7 @@ document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev
 /* Thème clair / sombre, compte, déconnexion */
 function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('lumina.theme',t)}catch{}
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='light'?'#f4f1f8':'#140e1c');
-  $('#theme').innerHTML=ic(t==='dark'?'sun':'moon');$('#theme').title=t==='dark'?'Passer au thème clair':'Passer au thème sombre'}
+  $('#theme').innerHTML=ic(t==='dark'?'sun':'moon');{const lb=t==='dark'?'☀️ Mode clair':'🌙 Mode sombre';$('#theme').title=lb;$('#theme').setAttribute('aria-label',lb)}}
 $('#theme').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
 $('#topadd').innerHTML=ic('plus')+' Ajout rapide';$('#lo').innerHTML=ic('logout');

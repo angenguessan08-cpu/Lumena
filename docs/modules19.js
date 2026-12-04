@@ -62,8 +62,10 @@
 
   /* ---------- 2. barre supérieure : 4 actions + menu ⚙ ---------- */
   const MENU = [
-    ['theme', 'sun', 'Thème clair / sombre', 'Light / dark theme', () => byId('theme') && byId('theme').click()],
-    ['backup', 'save', 'Sauvegarde & Export', 'Backup & export', () => go('sauvegarde16')],
+    ['theme', 'sun', '☀️ Mode clair', '☀️ Light mode', () => byId('theme') && byId('theme').click()],
+    ['zout', null, 'A−  Réduire le texte', 'A−  Smaller text', () => byId('zout') && byId('zout').click()],
+    ['zin', null, 'A+  Agrandir le texte', 'A+  Larger text', () => byId('zin') && byId('zin').click()],
+    ['backup', 'save', 'Exporter mes données / Sauvegarde', 'Export my data / Backup', () => go('sauvegarde16')],
     ['guide', 'book', 'Mode d’emploi', 'User guide', () => go('aide17')],
     ['tour', 'target', 'Visite guidée', 'Guided tour', () => typeof startTour === 'function' && startTour(true)],
     ['refresh', 'refresh', 'Actualiser les données', 'Refresh data', () => typeof refreshData === 'function' && refreshData()],
@@ -73,12 +75,26 @@
     ['account', 'users', 'Mon compte & réglages', 'My account & settings', () => byId('tu') && byId('tu').click()],
     ['logout', 'logout', 'Se déconnecter', 'Sign out', () => byId('lo') && byId('lo').click()]
   ];
-  function decorate() { sourceBar(); welcome(); news(); }
+  function titleOf() {
+    const n = (typeof NAV !== 'undefined' && NAV.find(x => x[0] === view)); const tab = document.querySelector('#x18tabs .tabs a.on');
+    return (tab && tab.textContent.trim()) || (n && n.length > 2 && String(n[2]).replace(/^[^\wÀ-ÿ]+/, '')) || 'LUMENA';
+  }
+  function mobileChrome() {
+    if (typeof ME === 'undefined' || !ME) return;
+    const top = byId('top'); if (!top) return;
+    const add = byId('topadd'); if (add && !add.querySelector('.lbl-m')) add.innerHTML = ic('plus') + ' <span class="lbl-d">' + esc(T('Ajout rapide', 'Quick add')) + '</span><span class="lbl-m">' + esc(T('Ajouter', 'Add')) + '</span>';
+    let tt = byId('x20title'); if (!tt) { tt = document.createElement('div'); tt.id = 'x20title'; const mn = byId('menu'); (mn || top.firstChild).after(tt); }
+    tt.textContent = titleOf();
+    const nav = byId('nav'); if (nav && !byId('x20disp')) nav.insertAdjacentHTML('beforeend', `<button type="button" id="x20disp" class="ghost" data-x19="disp">${ic('settings')} ${esc(T('Réglages & Affichage', 'Settings & Display'))}</button>`);
+    const th = byId('theme'); if (th) { const light = document.documentElement.dataset.theme === 'light'; th.title = light ? T('🌙 Mode sombre', '🌙 Dark mode') : T('☀️ Mode clair', '☀️ Light mode'); th.setAttribute('aria-label', th.title); }
+  }
+  function decorate() { sourceBar(); welcome(); news(); mobileChrome(); }
   function closeMenu() { const m = byId('x19m'); if (m) m.remove(); const s = byId('x19set'); if (s) s.setAttribute('aria-expanded', 'false'); }
   function openMenu() {
-    closeMenu(); const s = byId('x19set'); if (!s) return;
+    closeMenu(); const s = byId('x19set') || byId('x20disp'); if (!s) return;
     const m = document.createElement('div'); m.id = 'x19m'; m.setAttribute('role', 'menu');
-    m.innerHTML = MENU.filter(([k]) => k !== 'install' || byId('install')).map(([k, ic_, fr, en]) => `<button type="button" role="menuitem" class="ghost" data-x19m="${k}">${ic(ic_)} ${esc(T(fr, en))}</button>`).join('');
+    const light = document.documentElement.dataset.theme === 'light';
+    m.innerHTML = MENU.filter(([k]) => (k !== 'install' || byId('install')) && ((k !== 'zout' && k !== 'zin') || byId(k))).map(([k, ic_, fr, en]) => { if (k === 'theme') { fr = light ? '🌙 Mode sombre' : '☀️ Mode clair'; en = light ? '🌙 Dark mode' : '☀️ Light mode'; } return `<button type="button" role="menuitem" class="ghost" data-x19m="${k}">${ic_ ? ic(ic_) : ''} ${esc(T(fr, en))}</button>`; }).join('');
     document.body.appendChild(m); s.setAttribute('aria-expanded', 'true');
     const r = s.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + 'px';
   }
@@ -91,7 +107,7 @@
     if (!b) { b = document.createElement('div'); b.id = 'x19src'; const t = byId('x18tabs') || byId('top'); t.after(b); }
     const li = DB && DB.lastImport;
     const when = li ? new Date(li.at).toLocaleString(LANG === 'en' ? 'en-GB' : 'fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
-    b.innerHTML = `<span class="x19nav"><button type="button" class="ghost icon" data-x19="back" title="${esc(T('Page précédente', 'Previous page'))}" aria-label="${esc(T('Page précédente', 'Previous page'))}">←</button><button type="button" class="ghost icon" data-x19="fwd" title="${esc(T('Page suivante', 'Next page'))}" aria-label="${esc(T('Page suivante', 'Next page'))}">→</button></span><span class="mute small">${ic('file')} ${li ? esc(T('Dernier import : ', 'Last import: ')) + '<b>' + esc(li.file) + '</b> · ' + esc(when) : esc(T('Aucun fichier importé pour l’instant', 'No file imported yet'))}</span><button type="button" class="ghost" data-x19="reload" title="${esc(T('Choisissez la version modifiée de votre fichier : vos colonnes sont reconnues, puis un clic suffit pour mettre à jour', 'Pick the modified version of your file: your columns are recognised, then one click updates everything'))}">${ic('refresh')} ${esc(T(li ? 'Recharger / Mettre à jour' : 'Importer un fichier', li ? 'Reload / Update' : 'Import a file'))}</button>`;
+    b.innerHTML = `<span class="x19nav"><button type="button" class="ghost icon" data-x19="back" title="${esc(T('Page précédente', 'Previous page'))}" aria-label="${esc(T('Page précédente', 'Previous page'))}">←</button><button type="button" class="ghost icon" data-x19="fwd" title="${esc(T('Page suivante', 'Next page'))}" aria-label="${esc(T('Page suivante', 'Next page'))}">→</button></span><span class="mute small">${ic('file')} ${li ? esc(T('Dernier import : ', 'Last import: ')) + '<b>' + esc(li.file) + '</b> · ' + esc(when) : esc(T('Aucun fichier importé pour l’instant', 'No file imported yet'))}</span><button type="button" class="ghost" data-x19="reload" aria-label="${esc(T('Recharger / Mettre à jour', 'Reload / Update'))}" title="${esc(T('Choisissez la version modifiée de votre fichier : vos colonnes sont reconnues, puis un clic suffit pour mettre à jour', 'Pick the modified version of your file: your columns are recognised, then one click updates everything'))}">${ic('refresh')} <span class="lbl-d">${esc(T(li ? 'Recharger / Mettre à jour' : 'Importer un fichier', li ? 'Reload / Update' : 'Import a file'))}</span><span class="lbl-m">${esc(T(li ? 'Recharger' : 'Importer', li ? 'Reload' : 'Import'))}</span></button>`;
   }
   function pickFile() {
     const i = document.createElement('input'); i.type = 'file'; i.accept = '.xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.tsv,.txt,.pdf,.docx'; i.style.display = 'none';
@@ -199,9 +215,9 @@
   /* ---------- 3. événements (délégation) ---------- */
   document.addEventListener('click', ev => {
     const t = ev.target; if (!t || !t.closest) return;
-    if (t.closest('#x19set')) { ev.preventDefault(); if (byId('x19m')) closeMenu(); else openMenu(); return; }
+    if (t.closest('#x19set') || t.closest('[data-x19=disp]')) { ev.preventDefault(); if (byId('x19m')) closeMenu(); else openMenu(); return; }
     const mi = t.closest('[data-x19m]');
-    if (mi) { const it = MENU.find(x => x[0] === mi.dataset.x19m); closeMenu(); if (it) it[4](); return; }
+    if (mi) { const it = MENU.find(x => x[0] === mi.dataset.x19m); closeMenu(); document.body.classList.remove('navopen'); if (it) it[4](); return; }
     if (!t.closest('#x19m')) closeMenu();
     const b = t.closest('[data-x19]'); if (!b || !ME) return;
     const k = b.dataset.x19;
@@ -229,6 +245,8 @@
     else if (k === 'rnf') { renameField(b.dataset.id); render(); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  /* retour visuel immédiat sur les onglets et la barre basse (avant même le rendu de la page) */
+  document.addEventListener('pointerdown', e => { const a = e.target.closest && e.target.closest('#x18bnav a[data-go],#x18tabs a[data-go]'); if (!a || a.classList.contains('on')) return; const box = a.closest('#x18bnav,.tabs,.x18chips'); if (box) box.querySelectorAll('.on').forEach(x => x.classList.remove('on')); a.classList.add('on'); }, { passive: true });
   document.addEventListener('submit', ev => {
     if (!ev.target || ev.target.id !== 'x19cf') return;
     ev.preventDefault();

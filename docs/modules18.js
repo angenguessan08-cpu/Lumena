@@ -106,9 +106,8 @@
   function build() {
     if (!ME) return;
     ensure();
-    byId('nav').innerHTML = navHtml();
-    byId('x18tabs').innerHTML = tabsHtml();
-    byId('x18bnav').innerHTML = bnavHtml();
+    const MK = '<i data-x18m hidden></i>', setH = (id, h) => { const e = byId(id); if (!e) return; const html = h ? MK + h : '', ok = h ? !!e.querySelector(':scope > [data-x18m]') : !e.firstElementChild; if (e.dataset.h !== h || !ok) { e.innerHTML = html; e.dataset.h = h; } };   /* aucun re-rendu inutile ; marqueur = détecte un rendu d'un autre module */   /* aucun re-rendu inutile à chaque clic */
+    setH('nav', navHtml()); setH('x18tabs', tabsHtml()); setH('x18bnav', bnavHtml());
     [['x18qi', 'Importer un classeur Excel (raccourci : I)', 'Import an Excel workbook (shortcut: I)'], ['x18qe', 'Voir l’épargne et la bourse (raccourci : E)', 'View savings and stocks (shortcut: E)']].forEach(([id, fr, en]) => {
       const b = byId(id); if (!b) return; b.title = T(fr, en); b.setAttribute('aria-label', T(fr, en)); b.lastChild.textContent = ' ' + T(b.dataset.fr, b.dataset.en);
     });

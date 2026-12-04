@@ -9,9 +9,9 @@ Durée : ~25 min. Cochez chaque case ; une case non cochée = anomalie à noter.
 ## 0. Automatique (≈ 1 min)
 ```
 npm i --no-save jsdom      # une seule fois (tests d'intégration de l'interface)
-node --test                # attendu : « pass 83, fail 0, skipped 0 »
+node --test                # attendu : « pass 86, fail 0, skipped 0 »
 ```
-- [ ] 0 échec. (Sans jsdom : 72 réussis, 11 sautés — acceptable, mais lancez-le avec jsdom avant une livraison.)
+- [ ] 0 échec. (Sans jsdom : 74 réussis, 12 sautés — acceptable, mais lancez-le avec jsdom avant une livraison.)
 
 ## 1. Serveur local sécurisé (≈ 2 min)
 ```
@@ -24,7 +24,7 @@ node tools/serve.js 8080
 
 ## 2. Installation et hors-ligne (≈ 5 min)
 - [ ] Edge/Chrome : icône d'installation dans la barre d'adresse → **Installer**. L'appli s'ouvre dans sa propre fenêtre.
-- [ ] F12 ➜ Application ➜ Service Workers : version de cache **`lumina-v48`** active ; ➜ Cache Storage : présence de `modules15/16/17/18/19.js`, `import-parser.js`, `vendor/pdfjs/pdf.worker.min.js`.
+- [ ] F12 ➜ Application ➜ Service Workers : version de cache **`lumina-v49`** active ; ➜ Cache Storage : présence de `modules15/16/17/18/19.js`, `import-parser.js`, `vendor/pdfjs/pdf.worker.min.js`.
 - [ ] Couper le réseau (F12 ➜ Network ➜ Offline) puis recharger : l'appli démarre et fonctionne (saisie, navigation, Mode d'emploi, Explorateur).
 - [ ] Après une mise à jour (changer `VERSION` dans `service-worker.js`, recharger deux fois) : un message **« Nouvelle version de LUMINA installée — Recharger »** apparaît.
 
@@ -96,3 +96,9 @@ Partir d'un profil vierge (F12 ➜ Application ➜ Clear site data).
 - [ ] Après un import, la barre « Dernier import : fichier · date » apparaît sous le menu avec **🔄 Recharger / Mettre à jour** (1 clic, ouvre le sélecteur de fichier).
 - [ ] Recharger le même fichier modifié : bandeau « Format reconnu », colonnes déjà assignées, boutons « Synchroniser & Mettre à jour (Recommandé) » et « Remplacer intégralement par ce fichier ». Aucun doublon, saisies manuelles conservées (Synchroniser) ou purgées (Remplacer).
 - [ ] Fichier avec formules non calculées : message « Ouvrez votre fichier dans Excel, Ctrl+S, puis rechargez-le ».
+
+## 4 sexies — Mobile d'abord et thème (v20)
+
+- [ ] Téléphone (360–412 px) : en-tête sur UNE ligne (☰ + titre · + Ajouter · 🔔), aucun défilement horizontal de la page, ruban de sous-onglets défilant, barre basse à 5 icônes sans masquer la dernière ligne.
+- [ ] ☰ ouvre le menu complet ; « Réglages & Affichage » (en bas du menu) ouvre la feuille : thème, A−/A+, exporter, guide, actualiser, annuler, compte, déconnexion.
+- [ ] Thème : le bouton bascule vraiment clair ⇄ sombre (fond, texte, cartes, barre basse) et le choix est mémorisé.
