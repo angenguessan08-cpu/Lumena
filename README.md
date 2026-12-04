@@ -50,8 +50,8 @@ affiche 100 % des lignes (onglets, défilement, recherche) et assigne les colonn
 
 ## Tests
 ```
-node --test                            # 72 tests réussis, 10 sautés sans jsdom
-npm i --no-save jsdom && node --test   # 82 tests, dont l'application complète dans jsdom
+node --test                            # 72 tests réussis, 11 sautés sans jsdom
+npm i --no-save jsdom && node --test   # 83 tests, dont l'application complète dans jsdom
 node tests/make-workbook.js            # écrit tests/classeur-test.xlsx (ignoré par Git) pour l'essayer à la main
 ```
 Checklist de validation manuelle (PWA installée) : [CHECKLIST-VALIDATION.md](CHECKLIST-VALIDATION.md).

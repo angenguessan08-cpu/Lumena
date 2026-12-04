@@ -169,6 +169,33 @@
     m.insertAdjacentHTML('afterbegin', `<div class="card" id="x19news"><h2>${ic('sparkles')} ${esc(T('Nouveautés de LUMINA', 'What’s new in LUMINA'))}</h2><ul class="x19newsl">${NEWS.map(n => `<li><b>${esc(T(n[0], n[2]))}</b> — ${esc(T(n[1], n[3]))}</li>`).join('')}</ul><p class="acts"><button type="button" data-x19="news-ok">${esc(T('Compris', 'Got it'))}</button><button type="button" class="ghost" data-x19="news-guide">${esc(T('Voir le mode d’emploi', 'Open the user guide'))}</button></p></div>`);
   }
 
+
+  /* ---------- 8. Espace administrateur : vue d'ensemble, comptes, zone de test (suppression en masse) ---------- */
+  const kb = n => (n / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' Ko';
+  function sizeOf(id) { try { return (localStorage.getItem(dataKey(id)) || '').length + (localStorage.getItem('lumina.hist.' + id) || '').length; } catch (e) { return 0; } }
+  function adminExtra() {
+    const us = users(), admins = us.filter(u => u.role === 'admin').length, tot = us.reduce((a, u) => a + sizeOf(u.id), 0), others = us.filter(u => u.id !== ME.id);
+    return `<div class="card" id="x19adm"><h2>${ic('shield')} Espace administrateur — vue d’ensemble</h2>
+    <div class="grid"><div class="stat s1"><small>Comptes</small><b>${us.length}</b></div><div class="stat"><small>Administrateurs</small><b>${admins}</b></div><div class="stat"><small>Utilisateurs</small><b>${us.length - admins}</b></div><div class="stat s3"><small>Stockage total (comptes)</small><b>${kb(tot)}</b></div></div>
+    <div class="tw" style="margin-top:10px"><table><thead><tr><th>Compte</th><th>Rôle</th><th>Créé le</th><th class="num">Taille des données</th></tr></thead><tbody>${us.map(u => `<tr><td><b>${esc(u.nom)}</b>${u.id === ME.id ? ' <span class="mute">(vous)</span>' : ''}</td><td>${esc(u.role === 'admin' ? 'Administrateur' : 'Utilisateur')}</td><td>${esc((u.created || '').slice(0, 10))}</td><td class="num">${kb(sizeOf(u.id))}</td></tr>`).join('')}</tbody></table></div>
+    <p class="mute small">Par confidentialité, seule la taille des données est visible : le contenu financier de chaque compte reste privé.</p></div>
+    <div class="card" id="x19test"><h2>${ic('flask')} Zone de test — supprimer les comptes existants</h2>
+    <p class="mute small" style="margin:0 0 8px">Supprime <b>tous les comptes sauf le vôtre</b>, avec leurs données et leur historique, sur cet appareil. Action définitive : utile pour repartir d’un environnement de test propre.</p>
+    <button type="button" class="ghost danger" data-x19="purge-others" ${others.length ? '' : 'disabled'} title="${esc(others.length ? 'Supprime ' + others.length + ' compte(s) autre(s) que le vôtre' : 'Aucun autre compte à supprimer')}">${ic('trash')} Supprimer les ${others.length} autre(s) compte(s)</button></div>`;
+  }
+  if (typeof admin === 'function') {
+    const a0 = admin;
+    PAGES.admin = function (el) { a0(el); if (typeof isAdmin === 'function' && isAdmin() && el && el.firstElementChild) { const head = el.querySelector('.head'); (head || el.firstElementChild).insertAdjacentHTML('afterend', adminExtra()); } };
+  }
+  function purgeOthers() {
+    if (typeof isAdmin !== 'function' || !isAdmin()) return;
+    const us = users(), others = us.filter(u => u.id !== ME.id); if (!others.length) { toast(T('Aucun autre compte.', 'No other account.')); return; }
+    const r = prompt(T('Supprimer définitivement ' + others.length + ' compte(s) et toutes leurs données ?\nTapez SUPPRIMER pour confirmer.', 'Permanently delete ' + others.length + ' account(s) and all their data?\nType SUPPRIMER to confirm.'));
+    if (r !== 'SUPPRIMER') { toast(T('Suppression annulée.', 'Deletion cancelled.')); return; }
+    others.forEach(u => { try { localStorage.removeItem(dataKey(u.id)); localStorage.removeItem('lumina.hist.' + u.id); localStorage.removeItem('lumina.customCategories.' + u.id); } catch (e) { /* ok */ } });
+    putUsers(us.filter(u => u.id === ME.id)); toast(T('🗑 ' + others.length + ' compte(s) supprimé(s).', '🗑 ' + others.length + ' account(s) deleted.')); render();
+  }
+
   /* ---------- 3. événements (délégation) ---------- */
   document.addEventListener('click', ev => {
     const t = ev.target; if (!t || !t.closest) return;
@@ -178,6 +205,7 @@
     if (!t.closest('#x19m')) closeMenu();
     const b = t.closest('[data-x19]'); if (!b || !ME) return;
     const k = b.dataset.x19;
+    if (k === 'purge-others') { ev.preventDefault(); purgeOthers(); return; }
     if (k === 'upd-go') { ev.preventDefault(); location.reload(); return; }
     if (k === 'upd-later') { ev.preventDefault(); const u = byId('x19upd'); if (u) u.remove(); return; }
     if (k === 'news-ok' || k === 'news-guide') { ev.preventDefault(); try { localStorage.setItem(seenKey, RELEASE); } catch (e) { /* ok */ } const n = byId('x19news'); if (n) n.remove(); if (k === 'news-guide') go('aide17'); return; }

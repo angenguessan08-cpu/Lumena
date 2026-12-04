@@ -9,9 +9,9 @@ Durée : ~25 min. Cochez chaque case ; une case non cochée = anomalie à noter.
 ## 0. Automatique (≈ 1 min)
 ```
 npm i --no-save jsdom      # une seule fois (tests d'intégration de l'interface)
-node --test                # attendu : « pass 82, fail 0, skipped 0 »
+node --test                # attendu : « pass 83, fail 0, skipped 0 »
 ```
-- [ ] 0 échec. (Sans jsdom : 72 réussis, 10 sautés — acceptable, mais lancez-le avec jsdom avant une livraison.)
+- [ ] 0 échec. (Sans jsdom : 72 réussis, 11 sautés — acceptable, mais lancez-le avec jsdom avant une livraison.)
 
 ## 1. Serveur local sécurisé (≈ 2 min)
 ```
@@ -24,7 +24,7 @@ node tools/serve.js 8080
 
 ## 2. Installation et hors-ligne (≈ 5 min)
 - [ ] Edge/Chrome : icône d'installation dans la barre d'adresse → **Installer**. L'appli s'ouvre dans sa propre fenêtre.
-- [ ] F12 ➜ Application ➜ Service Workers : version de cache **`lumina-v47`** active ; ➜ Cache Storage : présence de `modules15/16/17/18/19.js`, `import-parser.js`, `vendor/pdfjs/pdf.worker.min.js`.
+- [ ] F12 ➜ Application ➜ Service Workers : version de cache **`lumina-v48`** active ; ➜ Cache Storage : présence de `modules15/16/17/18/19.js`, `import-parser.js`, `vendor/pdfjs/pdf.worker.min.js`.
 - [ ] Couper le réseau (F12 ➜ Network ➜ Offline) puis recharger : l'appli démarre et fonctionne (saisie, navigation, Mode d'emploi, Explorateur).
 - [ ] Après une mise à jour (changer `VERSION` dans `service-worker.js`, recharger deux fois) : un message **« Nouvelle version de LUMINA installée — Recharger »** apparaît.
 

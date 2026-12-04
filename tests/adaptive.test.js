@@ -212,3 +212,22 @@ test('mises à jour signalées : « Nouveautés » une seule fois par version (u
     assert.deepEqual(errors, []);
   } finally { A.close(); }
 });
+
+test('espace administrateur : vue d’ensemble des comptes + zone de test (suppression des autres comptes, confirmation SUPPRIMER)', { skip: !available && 'jsdom non installé', timeout: 120000 }, async () => {
+  const A = await bootApp(); const { w, errors, waitFor, $, type, submit, go } = A;
+  try {
+    await waitFor(() => $('#af'), 'création de compte'); type('#an', 'Awa Admin'); type('#ap', 'motdepasse1'); type('#ac', 'motdepasse1'); submit($('#af'));
+    await waitFor(() => !w.document.body.classList.contains('locked'), 'session'); await A.sleep(300);
+    if ($('#onbx')) { $('#onbx').click(); await waitFor(() => !$('#onb'), 'assistant'); }
+    if ($('#x16wz')) $('#x16wz').remove();
+    w.eval(`putUsers(users().concat([{id:'t1',nom:'Test1',key:'test1',salt:'s',hash:'h',role:'user',created:'2026-01-01'},{id:'t2',nom:'Test2',key:'test2',salt:'s',hash:'h',role:'user',created:'2026-01-02'}]));
+      localStorage.setItem(dataKey('t1'),'{"finances":[]}');localStorage.setItem('lumina.hist.t2','[]')`);
+    await go('admin'); assert.ok($('#x19adm') && /Espace administrateur/.test($('#x19adm').textContent) && /Test1/.test($('#x19adm').textContent)); assert.ok($('#x19test'));
+    assert.match($('#x19test button').textContent, /2 autre/);
+    w.prompt = () => 'non'; $('[data-x19=purge-others]').click(); assert.equal(w.eval('users().length'), 3, 'sans confirmation rien n’est supprimé');
+    w.prompt = () => 'SUPPRIMER'; $('[data-x19=purge-others]').click();
+    assert.equal(w.eval('users().length'), 1); assert.equal(w.eval('users()[0].nom'), 'Awa Admin'); assert.equal(w.localStorage.getItem(w.eval("dataKey('t1')")), null); assert.equal(w.localStorage.getItem('lumina.hist.t2'), null);
+    assert.ok($('#x19test button').disabled, 'plus aucun autre compte');
+    assert.deepEqual(errors, []);
+  } finally { A.close(); }
+});
