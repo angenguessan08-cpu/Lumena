@@ -196,3 +196,19 @@ test('Bilan des projets : versements classés par année puis par mois, filtres 
     assert.deepEqual(errors, []);
   } finally { A.close(); }
 });
+
+test('mises à jour signalées : « Nouveautés » une seule fois par version (utilisateur existant), bandeau « nouvelle version »', { skip: !available && 'jsdom non installé', timeout: 120000 }, async () => {
+  const A = await bootApp(); const { w, errors, waitFor, $, type, submit, go } = A;
+  try {
+    await waitFor(() => $('#af'), 'création de compte'); type('#an', 'Awa Admin'); type('#ap', 'motdepasse1'); type('#ac', 'motdepasse1'); submit($('#af'));
+    await waitFor(() => !w.document.body.classList.contains('locked'), 'session'); await A.sleep(300);
+    if ($('#onbx')) { $('#onbx').click(); await waitFor(() => !$('#onb'), 'assistant'); }
+    if ($('#x16wz')) $('#x16wz').remove();
+    w.localStorage.removeItem('lumina.seenRelease'); w.eval('render()'); assert.equal($('#x19news'), null, 'nouvel utilisateur : rien à signaler');
+    w.eval("DB.finances=[{id:'n1',date:'2026-02-03',type:'Dépense Variable',cat:'X',libelle:'t',montant:5,statut:'✅ Payé'}];save()"); w.localStorage.removeItem('lumina.seenRelease'); w.eval('render()');
+    assert.ok($('#x19news') && /Nouveautés/.test($('#x19news').textContent), 'utilisateur existant : nouveautés affichées');
+    $('[data-x19=news-ok]').click(); assert.equal($('#x19news'), null); w.eval('render()'); assert.equal($('#x19news'), null, 'une seule fois');
+    w.eval('x19UpdateReady()'); assert.ok($('#x19upd') && /Mettre à jour/.test($('#x19upd').textContent)); $('[data-x19=upd-later]').click(); assert.equal($('#x19upd'), null);
+    assert.deepEqual(errors, []);
+  } finally { A.close(); }
+});

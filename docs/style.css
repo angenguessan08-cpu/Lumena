@@ -549,3 +549,7 @@ details.guide>summary{cursor:pointer;font-weight:650}
 
 .x19nav{display:inline-flex;gap:4px}.x19nav button{padding:3px 10px}
 #x19src>.x19nav+span{margin-right:auto}
+
+#x19upd{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--card,#fff);color:var(--text,#111);border:1px solid var(--accent,#2563eb);box-shadow:0 10px 30px rgba(0,0,0,.28);max-width:94vw}
+#x19upd button{padding:6px 12px}
+.x19newsl{margin:6px 0 10px;padding-left:18px}.x19newsl li{margin:4px 0}

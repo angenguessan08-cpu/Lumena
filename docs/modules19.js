@@ -73,7 +73,7 @@
     ['account', 'users', 'Mon compte & réglages', 'My account & settings', () => byId('tu') && byId('tu').click()],
     ['logout', 'logout', 'Se déconnecter', 'Sign out', () => byId('lo') && byId('lo').click()]
   ];
-  function decorate() { sourceBar(); welcome(); }
+  function decorate() { sourceBar(); welcome(); news(); }
   function closeMenu() { const m = byId('x19m'); if (m) m.remove(); const s = byId('x19set'); if (s) s.setAttribute('aria-expanded', 'false'); }
   function openMenu() {
     closeMenu(); const s = byId('x19set'); if (!s) return;
@@ -131,6 +131,44 @@
     <p class="small"><a href="#" data-x19="wel-skip">${esc(T('Plus tard', 'Later'))}</a></p></div>`);
   }
 
+
+  /* ---------- 7. signalement des mises à jour : bandeau « nouvelle version » + « Nouveautés » (une fois par version) ---------- */
+  const RELEASE = '2026-12-04-v47';
+  const NEWS = [
+    ['🔄 Recharger / Mettre à jour', 'Barre « Dernier import » sous le menu : un clic pour recharger votre fichier modifié ; vos colonnes sont reconnues.', '🔄 Reload / Update', '“Last import” bar under the menu: one click reloads your edited file; your columns are recognised.'],
+    ['📥 Import adaptatif', 'Catégories, enveloppes et budgets moyens mensuels créés même sans écriture ; colonnes inconnues = champs personnalisés.', '📥 Adaptive import', 'Categories, envelopes and average monthly budgets created even without entries; unknown columns become custom fields.'],
+    ['📈 Investissements', 'Liste de tous vos achats d’actions (dates croissantes) avec modifier / supprimer ; filtres Du / Au corrigés.', '📈 Investments', 'List of all your stock purchases (ascending dates) with edit / delete; Du / Au filters fixed.'],
+    ['🚀 Bilan des projets', 'Versements classés par année puis par mois, avec filtres Année et Mois.', '🚀 Project review', 'Payments grouped by year then month, with Year and Month filters.'],
+    ['✨ Nouveau départ', 'Écran d’accueil avec modèle Excel prêt à l’emploi, boutons ← → pour naviguer.', '✨ Fresh start', 'Welcome screen with a ready-made Excel template, ← → buttons to navigate.']
+  ];
+  const seenKey = 'lumina.seenRelease';
+  function updateBanner(msg) {
+    if (byId('x19upd')) return;
+    const b = document.createElement('div'); b.id = 'x19upd'; b.setAttribute('role', 'status');
+    b.innerHTML = `<span>${esc(msg || T('🔄 Une nouvelle version de LUMINA est disponible.', '🔄 A new version of LUMINA is available.'))}</span><button type="button" data-x19="upd-go">${esc(T('Mettre à jour', 'Update now'))}</button><button type="button" class="ghost" data-x19="upd-later" aria-label="${esc(T('Plus tard', 'Later'))}">✕</button>`;
+    document.body.appendChild(b);
+  }
+  window.x19UpdateReady = updateBanner;
+  if ('serviceWorker' in navigator) {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) updateBanner(); });
+    navigator.serviceWorker.getRegistration().then(reg => {
+      if (!reg) return;
+      reg.addEventListener('updatefound', () => { const nw = reg.installing; if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) updateBanner(); }); });
+      const chk = () => { try { reg.update(); } catch (e) { /* hors-ligne */ } };
+      setInterval(chk, 30 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) chk(); });
+    }).catch(() => {});
+  }
+  function news() {
+    if (typeof ME === 'undefined' || !ME || view !== 'dash' || byId('x19news')) return;
+    let seen = null; try { seen = localStorage.getItem(seenKey); } catch (e) { return; }
+    if (seen === RELEASE) return;
+    const hasData = (DB.finances || []).length || (DB.imp15 || []).length || (DB.categories || []).some(c => c.budget);
+    if (!hasData) { try { localStorage.setItem(seenKey, RELEASE); } catch (e) { /* ok */ } return; }   /* nouvel utilisateur : rien à signaler */
+    const m = byId('main'); if (!m) return;
+    m.insertAdjacentHTML('afterbegin', `<div class="card" id="x19news"><h2>${ic('sparkles')} ${esc(T('Nouveautés de LUMINA', 'What’s new in LUMINA'))}</h2><ul class="x19newsl">${NEWS.map(n => `<li><b>${esc(T(n[0], n[2]))}</b> — ${esc(T(n[1], n[3]))}</li>`).join('')}</ul><p class="acts"><button type="button" data-x19="news-ok">${esc(T('Compris', 'Got it'))}</button><button type="button" class="ghost" data-x19="news-guide">${esc(T('Voir le mode d’emploi', 'Open the user guide'))}</button></p></div>`);
+  }
+
   /* ---------- 3. événements (délégation) ---------- */
   document.addEventListener('click', ev => {
     const t = ev.target; if (!t || !t.closest) return;
@@ -140,6 +178,9 @@
     if (!t.closest('#x19m')) closeMenu();
     const b = t.closest('[data-x19]'); if (!b || !ME) return;
     const k = b.dataset.x19;
+    if (k === 'upd-go') { ev.preventDefault(); location.reload(); return; }
+    if (k === 'upd-later') { ev.preventDefault(); const u = byId('x19upd'); if (u) u.remove(); return; }
+    if (k === 'news-ok' || k === 'news-guide') { ev.preventDefault(); try { localStorage.setItem(seenKey, RELEASE); } catch (e) { /* ok */ } const n = byId('x19news'); if (n) n.remove(); if (k === 'news-guide') go('aide17'); return; }
     if (k === 'back') { ev.preventDefault(); history.back(); return; }
     if (k === 'fwd') { ev.preventDefault(); history.forward(); return; }
     if (k === 'reload') { ev.preventDefault(); pickFile(); return; }
