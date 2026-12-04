@@ -164,8 +164,35 @@ test('Investissements : seuls les vrais achats bourse sont listés (« Offrande 
     await go('investissements'); const txt = $('#main').textContent;
     assert.ok(txt.includes('Achat SIB') && txt.includes('Achat Sonatel')); assert.ok(!txt.includes('Offrande action de grâce'), 'faux positif écarté');
     assert.ok(txt.indexOf('Achat Sonatel') < txt.indexOf('Achat SIB'), 'dates croissantes');
+    /* filtres « Du / Au » : la liste suit la période, et des bornes inversées ne vident pas la page */
+    const fr = $('[data-dr=from]'), to = $('[data-dr=to]'); type(fr, '2026-03-01'); type(to, '2026-12-31');
+    assert.ok(!$('#main').textContent.includes('Achat Sonatel') && $('#main').textContent.includes('Achat SIB'), 'Du 01/03/2026 : janvier exclu');
+    type(fr, '2026-12-31'); type(to, '2026-03-01'); assert.ok($('#main').textContent.includes('Achat SIB'), 'bornes inversées corrigées');
+    type(fr, ''); type(to, ''); assert.ok($('#main').textContent.includes('Achat Sonatel'));
     const del = $('button[data-act=del][data-id=b1]'); assert.ok(del && del.title); del.click(); await waitFor(() => w.eval("list('finances').length") === 2, 'suppression');
     const ub = $('#toast button'); assert.ok(ub, 'bouton Annuler du message'); ub.click(); assert.equal(w.eval("list('finances').length"), 3, 'retour en arrière');
+    assert.deepEqual(errors, []);
+  } finally { A.close(); }
+});
+
+test('Bilan des projets : versements classés par année puis par mois, filtres Année / Mois', { skip: !available && 'jsdom non installé', timeout: 120000 }, async () => {
+  const A = await bootApp(); const { w, errors, waitFor, $, type, submit, go } = A; const $$ = s => [...w.document.querySelectorAll(s)];
+  try {
+    await waitFor(() => $('#af'), 'création de compte'); type('#an', 'Awa Admin'); type('#ap', 'motdepasse1'); type('#ac', 'motdepasse1'); submit($('#af'));
+    await waitFor(() => !w.document.body.classList.contains('locked'), 'session'); await A.sleep(300);
+    if ($('#onbx')) { $('#onbx').click(); await waitFor(() => !$('#onb'), 'assistant'); }
+    if ($('#x16wz')) $('#x16wz').remove();
+    w.eval("LANG='fr'");
+    w.eval(`DB.projets=[{id:'p1',nom:'Terrain Bingerville',statut:'En cours',lien:'Terrain'}];
+      DB.finances=[{id:'a',date:'2025-03-10',type:'Dépense Occasionnelle',cat:'Projets',libelle:'Terrain',montant:100000,statut:'✅ Payé'},
+      {id:'b',date:'2026-01-15',type:'Dépense Occasionnelle',cat:'Projets',libelle:'Terrain',montant:50000,statut:'✅ Payé'},
+      {id:'c',date:'2026-02-15',type:'Dépense Occasionnelle',cat:'Projets',libelle:'Terrain',montant:70000,statut:'✅ Payé'}];save()`);
+    await go('bilanproj'); const t = $('#main').textContent;
+    assert.ok(t.includes('Versements classés par année et par mois'));
+    assert.ok(t.indexOf('2026') < t.indexOf('2025'), 'années décroissantes'); assert.ok(t.indexOf('Février 2026') < t.indexOf('Janvier 2026'), 'mois décroissants');
+    type($('select[data-bpg=gy]'), '2026'); assert.ok(!$('#main').textContent.includes('Mars 2025'));
+    type($('select[data-bpg=gm]'), '02'); assert.ok($('#main').textContent.includes('Février 2026') && !$('#main').textContent.includes('Janvier 2026'));
+    $('button[data-bpg=reset]').click(); assert.ok($('#main').textContent.includes('Mars 2025'));
     assert.deepEqual(errors, []);
   } finally { A.close(); }
 });

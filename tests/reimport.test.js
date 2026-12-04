@@ -147,7 +147,7 @@ test('application : purge + réimport, mise à jour, propagation immédiate aux 
 
     /* 5. pas de données utilisateur dans le cache du service worker */
     const sw = require('fs').readFileSync(path.join(__dirname, '..', 'docs', 'service-worker.js'), 'utf8');
-    assert.match(sw, /lumina-v44/); assert.match(sw, /jamais de données utilisateur dans le cache/);
+    assert.match(sw, /lumina-v46/); assert.match(sw, /jamais de données utilisateur dans le cache/);
     assert.deepEqual(errors, []);
   } finally { A.close(); }
 });

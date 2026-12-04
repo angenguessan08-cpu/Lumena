@@ -169,7 +169,10 @@
   /* ---------- 4. Investissements : liste de TOUS les achats d'actions (écritures + positions), dates croissantes ---------- */
   function purchases() {
     const U = window.FileImportParser && window.FileImportParser.util; if (!U) return [];
-    const out = [];
+    const out = [], u = (typeof UI !== 'undefined' && UI.investissements) || {}, q = String(u.q || '').toLowerCase();
+    let lo = u.from || '', hi = u.to || ''; if (lo && hi && lo > hi) [lo, hi] = [hi, lo];
+    /* la liste suit la recherche et la période « Du / Au » de la page */
+    const keep = o => (!lo || o.date >= lo) && (!hi || o.date <= hi) && (!q || (o.libelle + ' ' + o.src + ' ' + o.date).toLowerCase().includes(q));
     (DB.finances || []).forEach(i => {
       if (!i.date || i.statut === '❌ Annulé' || i.type === 'Revenu') return;
       const txt = (i.cat || '') + ' ' + (i.libelle || '');
@@ -177,7 +180,7 @@
       out.push({ id: i.id, date: String(i.date).slice(0, 10), libelle: i.libelle || i.cat || '', montant: num(i.montant), src: i.cat || '' });
     });
     (DB.investissements || []).forEach(i => { if (i.date && num(i.investi) > 0 && !out.some(o => o.date === String(i.date).slice(0, 10) && o.montant === num(i.investi))) out.push({ date: String(i.date).slice(0, 10), libelle: i.actif, montant: num(i.investi), src: 'Portefeuille' }); });
-    return out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    return out.filter(keep).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   }
   if (MODULES.investissements) {
     const t0 = MODULES.investissements.top;

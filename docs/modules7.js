@@ -111,8 +111,19 @@ function bilanProjets(el){
     if(!v.some(Boolean)&&num(r.p.mensuel)&&r.p.echeance&&r.p.echeance>=N1+'-01-01')for(let m=0;m<12;m++)if(N1+'-'+String(m+1).padStart(2,'0')<=ymOf(r.p.echeance))v[m]=num(r.p.mensuel);
     return{r,v,tot:v.reduce((a,b)=>a+b,0)}}).filter(x=>x.tot);
   const colT=Array.from({length:12},(_,m)=>grid.reduce((s,x)=>s+x.v[m],0));
+  /* classement par année puis par mois de tous les versements réalisés des projets (champs « Année » et « Mois ») */
+  const hist=[];rows.forEach(r=>(r.s.L||[]).forEach(i=>{if(isReal7(i)&&i.date)hist.push({y:i.date.slice(0,4),m:i.date.slice(5,7),d:i.date.slice(0,10),p:r.p.nom,l:i.libelle||'',v:num(i.montant)})}));
+  const hYears=[...new Set(hist.map(x=>x.y))].sort().reverse();
+  const gy=BP.gy||'all',gm=BP.gm||'all';
+  const hf=hist.filter(x=>(gy==='all'||x.y===gy)&&(gm==='all'||x.m===gm)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  const byY={};hf.forEach(x=>{((byY[x.y]=byY[x.y]||{})[x.m]=(byY[x.y][x.m]||[])).push(x)});
+  const histHtml=Object.keys(byY).sort().reverse().map(y=>{const ms=byY[y],ty=Object.values(ms).flat().reduce((a,x)=>a+x.v,0);
+    return `<h3 style="margin:12px 0 4px">${y} <span class="mute small">— ${nf(ty)}</span></h3>`+Object.keys(ms).sort().reverse().map(m=>{const L=ms[m],tm=L.reduce((a,x)=>a+x.v,0);
+      return `<details open><summary><b>${MOIS_L[+m-1]||m} ${y}</b> <span class="mute small">— ${L.length} ligne(s) · ${nf(tm)}</span></summary><div class="tw"><table class="mgrid"><thead><tr><th>Date</th><th>Projet</th><th>Libellé</th><th class="num">Montant</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.p)}</td><td>${esc(x.l)}</td><td class="num">${nf(x.v)}</td></tr>`).join('')}</tbody></table></div></details>`}).join('')}).join('');
+  const histCard=`<div class="card"><h2>${ic('calendar')} Versements classés par année et par mois</h2><div class="acts" style="margin-bottom:8px"><label class="small">Année <select data-bpg="gy"><option value="all">Toutes les années</option>${hYears.map(y=>`<option ${y===gy?'selected':''}>${y}</option>`).join('')}</select></label><label class="small">Mois <select data-bpg="gm"><option value="all">Tous les mois</option>${MOIS_L.map((n,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}" ${v===gm?'selected':''}>${n}</option>`}).join('')}</select></label><button class="ghost" data-bpg="reset" title="Afficher toutes les années et tous les mois">Réinitialiser</button></div>${histHtml||'<p class="mute">Aucun versement réalisé pour cette période.</p>'}</div>`;
   el.innerHTML=`<div class="head"><h1>${ic('rocket')} Bilan des projets</h1><div class="acts"><select data-bpy style="width:auto">${years().slice().reverse().map(y=>`<option ${String(y)===N?'selected':''}>${y}</option>`).join('')}</select><button class="ghost" id="bpx">${ic('download')} Excel</button></div></div>
   <div class="tiles"><div class="tile a1"><small>Injecté dans les projets actifs (au 31/12/${N})</small><b>${fmt(act)}</b></div><div class="tile a2"><small>Perdu sur les projets échoués</small><b class="${fail?'bad':''}">${fmt(fail)}</b></div><div class="tile a4"><small>Total injecté (actifs + échecs)</small><b>${fmt(act+fail)}</b></div></div>
+  ${histCard}
   <p class="mute small">Seuls les versements réalisés (✅ Payé, 🔁 Automatique) comptent. ${tiersOn&&G('tiers').length?`Les projets pour un tiers (${fmt(tiers)} avancés) sont exclus de vos sorties et de votre patrimoine.`:''}</p>
   ${sec('Projets actifs et acquis','act','Les terrains acquis sont inclus ; « reste à payer » utilise le prix total si renseigné, sinon l’échéancier restant.')}
   ${sec('Échecs et projets abandonnés (historique)','fail','Montants conservés dans le bilan historique, exclus des prévisions actives.')}
@@ -126,7 +137,8 @@ function bilanProjets(el){
   $('#bpx').onclick=()=>{download(xlsx([{name:'Bilan '+N,rows:[['Projet','Catégorie','Statut','Injecté au 31/12/'+N,'Cumul à ce jour','Reste à payer'],...rows.map(r=>[r.p.nom,r.k==='fail'?'Échec':r.k==='tiers'?'Tiers':'Actif',r.p.statut,r.s.cum,r.s.cumAll,r.s.reste])]},{name:'Projection '+N1,rows:[['Projet',...MOIS,'Total'],...grid.map(({r,v,tot})=>[r.p.nom,...v,tot])]}]),`lumina-bilan-projets-${N}.xlsx`);toast('✔ Fichier Excel téléchargé')};
 }
 PAGES.bilanproj=bilanProjets;
-document.addEventListener('change',ev=>{const s=ev.target.closest?.('[data-bpy]');if(s){BP.y=s.value;render()}});
+document.addEventListener('change',ev=>{const s=ev.target.closest?.('[data-bpy]');if(s){BP.y=s.value;render()}const g=ev.target.closest?.('select[data-bpg]');if(g){BP[g.dataset.bpg]=g.value;render()}});
+document.addEventListener('click',ev=>{const b=ev.target.closest?.('button[data-bpg=reset]');if(b){BP.gy='all';BP.gm='all';render()}});
 {const i=NAV.findIndex(n=>n[0]==='projets');NAV.splice(i<0?NAV.length:i+1,0,['bilanproj','chart','Bilan des projets'])}
 
 /* ---------- 3. BUDGET CIBLE, ÉPARGNE / BOURSE, DÉPENSES PERSONNELLES ---------- */

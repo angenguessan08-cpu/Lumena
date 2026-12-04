@@ -565,7 +565,8 @@ const fval=(i,f)=>f.k==='_mois'?monthOf(i):f.k==='_annee'?(i.date||'').slice(0,4
 const DKEYS=['date','echeance','derniere','depuis','expire','debut'];
 const dateKeyOf=m=>DKEYS.find(k=>m.fields.some(f=>f.k===k));
 function filtered(k){const m=MODULES[k],u=UI[k],q=u.q.toLowerCase(),dk=dateKeyOf(m);
-  return list(k).filter(i=>matchQ(i,q)&&m.filters.every(f=>{const v=u.f[f.k];return !v||fval(i,f)===v})&&(!dk||((!u.from||(i[dk]||'')>=u.from)&&(!u.to||(i[dk]||'')<=u.to))))}
+  let lo=u.from||'',hi=u.to||'';if(lo&&hi&&lo>hi)[lo,hi]=[hi,lo];   /* « Du » postérieur à « Au » : les bornes sont inversées au lieu de tout masquer */
+  return list(k).filter(i=>matchQ(i,q)&&m.filters.every(f=>{const v=u.f[f.k];return !v||fval(i,f)===v})&&(!dk||((!lo||String(i[dk]||'').slice(0,10)>=lo)&&(!hi||String(i[dk]||'').slice(0,10)<=hi))))}
 function filterOpts(k,f){
   if(f.k==='_annee')return years().reverse();
   /* listes « select » : options prédéfinies du champ (plus de liste vide), fusionnées avec les valeurs déjà saisies */
