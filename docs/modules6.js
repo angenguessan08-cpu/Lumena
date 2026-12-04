@@ -39,11 +39,7 @@ function refreshData(){
 { let lastView=null;const r0=render;
   render=function(){
     const same=lastView===view,y=scrollY;r0.apply(this,arguments);lastView=view;if(same)scrollTo(0,y);
-    const h=document.querySelector('#main .head');
-    if(h&&!h.querySelector('[data-refresh]')){let a=h.querySelector('.acts');if(!a){a=document.createElement('div');a.className='acts';h.appendChild(a)}a.insertAdjacentHTML('afterbegin',`<button class="ghost" data-refresh title="Recharger les données">${ic('refresh')} Actualiser</button>`)}
-    if(!h&&!document.querySelector('#main .hero')&&!document.querySelector('#main [data-refresh]'))document.getElementById('main').insertAdjacentHTML('afterbegin',`<div class="acts" style="justify-content:flex-end;margin-bottom:10px"><button class="ghost" data-refresh>${ic('refresh')} Actualiser</button></div>`);
-    const q=document.querySelector('#main .hero .qa');
-    if(q&&!q.querySelector('[data-refresh]'))q.insertAdjacentHTML('beforeend',`<button data-refresh>${ic('refresh')} Actualiser</button>`);
+    /* v19 : plus de bouton « Actualiser » isolé dans les pages — les vues se rafraîchissent seules (changement d'année, import) ; l'action reste dans le menu ⚙ */
     const b=document.getElementById('refresh');if(b&&!b.innerHTML){b.innerHTML=ic('refresh');b.dataset.refresh='1'}
   }}
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-refresh]')){ev.preventDefault();refreshData()}});

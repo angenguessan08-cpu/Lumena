@@ -111,7 +111,7 @@ function bilanProjets(el){
     if(!v.some(Boolean)&&num(r.p.mensuel)&&r.p.echeance&&r.p.echeance>=N1+'-01-01')for(let m=0;m<12;m++)if(N1+'-'+String(m+1).padStart(2,'0')<=ymOf(r.p.echeance))v[m]=num(r.p.mensuel);
     return{r,v,tot:v.reduce((a,b)=>a+b,0)}}).filter(x=>x.tot);
   const colT=Array.from({length:12},(_,m)=>grid.reduce((s,x)=>s+x.v[m],0));
-  el.innerHTML=`<div class="head"><h1>${ic('rocket')} Bilan des projets</h1><div class="acts"><select data-bpy style="width:auto">${years().map(y=>`<option ${String(y)===N?'selected':''}>${y}</option>`).join('')}</select><button class="ghost" id="bpx">${ic('download')} Excel</button></div></div>
+  el.innerHTML=`<div class="head"><h1>${ic('rocket')} Bilan des projets</h1><div class="acts"><select data-bpy style="width:auto">${years().slice().reverse().map(y=>`<option ${String(y)===N?'selected':''}>${y}</option>`).join('')}</select><button class="ghost" id="bpx">${ic('download')} Excel</button></div></div>
   <div class="tiles"><div class="tile a1"><small>Injecté dans les projets actifs (au 31/12/${N})</small><b>${fmt(act)}</b></div><div class="tile a2"><small>Perdu sur les projets échoués</small><b class="${fail?'bad':''}">${fmt(fail)}</b></div><div class="tile a4"><small>Total injecté (actifs + échecs)</small><b>${fmt(act+fail)}</b></div></div>
   <p class="mute small">Seuls les versements réalisés (✅ Payé, 🔁 Automatique) comptent. ${tiersOn&&G('tiers').length?`Les projets pour un tiers (${fmt(tiers)} avancés) sont exclus de vos sorties et de votre patrimoine.`:''}</p>
   ${sec('Projets actifs et acquis','act','Les terrains acquis sont inclus ; « reste à payer » utilise le prix total si renseigné, sinon l’échéancier restant.')}

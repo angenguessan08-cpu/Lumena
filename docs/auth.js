@@ -136,7 +136,8 @@ function adminDeleteUser(id){
   localStorage.removeItem(dataKey(id));localStorage.removeItem('lumina.hist.'+id);putUsers(us.filter(x=>x.id!==id));toast('🗑 Compte supprimé');render();
 }
 
-function startAuth(){
+async function startAuth(){
+  if(window.Store)await window.Store.ready;   /* données volumineuses : préchargées depuis IndexedDB avant l’ouverture de session */
   const id=getSess(),u=id&&users().find(x=>x.id===id);
   if(u)openSession(u);else{if(id)clearSess();showAuth('in')}
 }

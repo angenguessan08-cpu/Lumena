@@ -291,7 +291,7 @@ function projVisual(nom) {
     let h = pc(i);
     if (!i.photo) {
       const v = projVisual(i.nom + ' ' + (i.lien || ''));
-      h = h.replace('<div class="ph">🚀</div>', `<div class="ph" style="background:linear-gradient(135deg,${v.a},${v.b});font-size:56px;position:relative;overflow:hidden"><span>${v.e}</span><img src="photos/${v.k}.jpg" alt="${esc(i.nom || '')}" title="Photo Wikimedia Commons : voir photos/CREDITS.md" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"><small style="position:absolute;left:0;right:0;bottom:0;padding:18px 10px 6px;color:#fff;font-size:12px;font-weight:700;background:linear-gradient(transparent,#000a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.nom || '')}</small></div>`);
+      h = h.replace('<div class="ph">🚀</div>', `<div class="ph" style="background:linear-gradient(135deg,${v.a},${v.b});font-size:56px;position:relative;overflow:hidden"><span>${v.e}</span><img src="photos/${v.k}.jpg" alt="${esc(i.nom || '')}" title="Photo Wikimedia Commons : voir photos/CREDITS.md" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" data-rmerr="1"><small style="position:absolute;left:0;right:0;bottom:0;padding:18px 10px 6px;color:#fff;font-size:12px;font-weight:700;background:linear-gradient(transparent,#000a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.nom || '')}</small></div>`);
     }
     return h;
   };

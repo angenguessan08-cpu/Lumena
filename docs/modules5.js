@@ -125,7 +125,7 @@ function goalPlan(){
   return{y,M,cap:(ann.u+ann.p+ann.b),X};
 }
 MODULES.objectifs.card=function(o){
-  const s=goalStats(o),p=Math.min(100,s.real/(num(o.cible)||1)*100),g=goalPlan().M[o.id]||{mo:0,a:0,mois:0,y:''};
+  const s=goalStats(o),p=Math.min(100,goalPct(o,s.real)),g=goalPlan().M[o.id]||{mo:0,a:0,mois:0,y:''};
   return `<div class="pc"><div class="pb"><div class="t">🎯 ${esc(o.nom)}</div><div class="s">${t('Cible')} ${fmt(o.cible)} · ${t('depuis')} ${esc(o.depuis||'—')}</div><div class="bar"><i style="width:${p}%"></i></div>
   <div class="s"><b class="good">${fmt(s.real)}</b> ${t('réalisé')} (${pct(p)}) · ${t('reste')} ${fmt(s.reste)}</div><div class="s">${t('Prévu incl. en attente :')} ${fmt(s.prevu)}</div>
   <div class="prop"><b>💡 ${t('Proposé')} ${esc(g.y)}</b> : ${fmt(g.mo)} / ${t('mois')} · ${fmt(g.a)} / ${t('an')}${g.mois?`<br><small>${tp('Objectif atteint dans ≈ {n} mois ({d})',{n:g.mois,d:g.fin})}</small>`:''}</div>${actions('objectifs',o)}</div></div>`;

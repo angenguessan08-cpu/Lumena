@@ -11,7 +11,7 @@
 Object.assign(IC, { upload: '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>', file: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>' });
 
 /* ---------- Lecture des fichiers ---------- */
-const IM = { name: '', aoa: [], sheets: [], sheet: '', wb: null, hdr: 0, map: {}, opts: { sign: 'auto', createCats: true, skipDup: true, status: '✅ Payé' }, last: null, busy: false, error: '', fx: {}, dm: 'dmy', paste: '', dest: 'finances', off: new Set() };
+const IM = { name: '', aoa: [], sheets: [], sheet: '', wb: null, hdr: 0, map: {}, opts: { sign: 'auto', createCats: true, skipDup: true, replaceAll: false, status: '✅ Payé' }, last: null, busy: false, error: '', fx: {}, dm: 'dmy', paste: '', dest: 'finances', off: new Set() };
 const FIELDS12 = [
   ['date', 'Date', ['date', 'jour', 'day', 'dateoperation', 'datetransaction', 'dateop', 'datevaleur', 'le']],
   ['libelle', 'Libellé / description', ['libelle', 'description', 'designation', 'objet', 'detail', 'operation', 'intitule', 'motif', 'label', 'memo', 'tiers', 'nom', 'beneficiaire']],
@@ -469,6 +469,10 @@ function groupFor(c) {
   return typeof inferGroup === 'function' ? inferGroup({ nom: c.nom, type: c.type, groupe: '' }) : 'Besoins';
 }
 function commitImport() {
+  if (IM.opts.replaceAll) {
+    if (typeof purgeUserData !== 'function' || !confirm('REMPLACER TOUTES LES DONNÉES ?\n\nToutes les données de ce compte (écritures, budgets, épargne, objectifs, historique…) seront supprimées, puis « ' + IM.name + ' » sera importé. Votre profil est conservé.')) return;
+    purgeUserData({ quiet: true }); IM.last = null; IM.opts.replaceAll = false;
+  }
   const R = IM.last || convert(), sel = R.ok.filter(l => !IM.off.has(l._ix)); if (!sel.length) { toast('Rien à importer'); return; }
   const batch = 'imp' + Date.now(), now = new Date().toISOString(), addedCats = [], D = DEST[IM.dest], src = 'Import : ' + IM.name;
   if (IM.dest !== 'finances') {
@@ -483,10 +487,9 @@ function commitImport() {
     list('categories').push(o); addedCats.push(o.id);
   });
   sel.forEach(({ _ix, ...l }) => list('finances').push({ id: uid(), created: now, ...l, note: (l.note ? l.note + ' · ' : '') + src, source: src, importe: true, imp: batch, impDest: 'finances' }));
-  if (typeof DATA_REV !== 'undefined') DATA_REV++;
   save();
   const n = sel.length; IM.last = null; IM.aoa = []; IM.name = ''; IM.off = new Set();
-  render();
+  if (typeof refreshAllViews === 'function') refreshAllViews(); else render();
   toast(`✔ ${n} écriture(s) importée(s)${addedCats.length ? `, ${addedCats.length} catégorie(s) créée(s)` : ''}`, () => undoImport(batch), '↩ Annuler cet import');
 }
 function undoImport(batch) {
@@ -543,7 +546,8 @@ function importPage(el) {
     ${isFin ? `<div><label>Sens des montants si le fichier ne l’indique pas</label><select data-im="sign"><option value="auto" ${IM.opts.sign === 'auto' ? 'selected' : ''}>Automatique (signe, catégorie)</option><option value="dep" ${IM.opts.sign === 'dep' ? 'selected' : ''}>Tout est une dépense</option><option value="rev" ${IM.opts.sign === 'rev' ? 'selected' : ''}>Tout est un revenu</option></select></div>
     <div><label>Statut par défaut</label><select data-im="status">${STATUTS.map(s => `<option ${s === IM.opts.status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>` : ''}
     <div class="full">${isFin ? `<label class="chk"><input type="checkbox" data-im="createCats" ${IM.opts.createCats ? 'checked' : ''}> Créer les catégories absentes de LUMINA</label>` : ''}
-      <label class="chk"><input type="checkbox" data-im="skipDup" ${IM.opts.skipDup ? 'checked' : ''}> Ignorer les lignes déjà présentes (doublons)</label></div></div></div>
+      <label class="chk"><input type="checkbox" data-im="skipDup" ${IM.opts.skipDup ? 'checked' : ''}> Ignorer les lignes déjà présentes (doublons)</label>
+      <label class="chk" title="Supprime toutes les données du compte avant d’importer ce fichier"><input type="checkbox" data-im="replaceAll" ${IM.opts.replaceAll ? 'checked' : ''}> <b>Remplacer toutes les données par ce fichier (Purge + Import)</b></label></div></div></div>
   <div class="card"><h2>Aperçu</h2>
    <p class="small"><b>Destination : ${esc(DD.label)}</b></p>
    <div class="grid"><div class="stat s1"><small>À importer</small><b>${nSel}</b></div>${isFin ? `<div class="stat"><small>Revenus</small><b class="good">${fmt12(sumSel(l => l.type === 'Revenu'))}</b></div><div class="stat"><small>Dépenses</small><b class="warn">${fmt12(sumSel(l => /^Dépense/.test(l.type)))}</b></div><div class="stat"><small>Épargne</small><b>${fmt12(sumSel(l => l.type === 'Épargne'))}</b></div>` : ''}<div class="stat"><small>Doublons ignorés</small><b>${R.dup.length}</b></div><div class="stat"><small>Lignes illisibles</small><b class="${R.bad.length ? 'bad' : ''}">${R.bad.length}</b></div></div>
@@ -570,7 +574,7 @@ function importPage(el) {
     else if (k === 'map') IM.map[t.dataset.f] = t.value === '' ? undefined : +t.value;
     else if (k === 'hdr') { IM.hdr = +t.value; remap(); }
     else if (k === 'sheet') { pickSheet(t.value); }
-    else if (k === 'createCats' || k === 'skipDup') IM.opts[k] = t.checked;
+    else if (k === 'createCats' || k === 'skipDup' || k === 'replaceAll') IM.opts[k] = t.checked;
     else if (k === 'sign' || k === 'status') IM.opts[k] = t.value;
     IM.last = null; redraw();
   };

@@ -428,7 +428,7 @@ function propagateYear(){
   _lastY=DS.y;
 }
 function syncMasterUi(){
-  const gy=$('#gy');if(!gy)return;const ys=years(),sig=ys.join(',');
+  const gy=$('#gy');if(!gy)return;const ys=years().slice().reverse(),sig=ys.join(',');
   if(gy.dataset.sig!==sig){gy.innerHTML='<option value="all">Toutes</option>'+ys.map(y=>`<option>${y}</option>`).join('');gy.dataset.sig=sig}
   gy.value=DS.y;
 }
@@ -501,7 +501,7 @@ const vStat=d=>{
   {k:'expire',l:'Date d’expiration',t:'date'},{k:'alerte',l:'Alerte de renouvellement (jours avant l’expiration)',t:'select',o:['30','60','90','180','365']},
   {k:'fichier',l:'Pièce jointe / scan (image ou PDF, 700 Ko max pour un PDF)',t:'file',full:1},{k:'note',l:'Notes (où se trouve l’original, démarches de renouvellement…)',t:'textarea',full:1}];
  C.cols=[{k:'titre',l:'Document'},{k:'type',l:'Type',f:i=>badge(i.type)},{k:'ref',l:'Référence'},{k:'expire',l:'Expiration',f:i=>{const s=vStat(i);return i.expire?`<span class="${s.k==='bad'?'bad':s.k==='warn'?'warn':'good'}">${esc(i.expire)}</span><br><small class="${s.k==='bad'?'bad':s.k==='warn'?'warn':'mute'}">${esc(s.l)}</small>`:'<span class="mute">—</span>'}},
-  {l:'Fichier',nosort:1,f:i=>i.fichier?`<a href="#" data-x9="vprev" data-id="${i.id}" onclick="event.stopPropagation()">Aperçu</a> · <a href="${esc(i.fichier)}" download="${esc(i.titre)}" onclick="event.stopPropagation()">Télécharger</a>`:'<span class="mute">—</span>'}];
+  {l:'Fichier',nosort:1,f:i=>i.fichier?`<a href="#" data-x9="vprev" data-id="${i.id}">Aperçu</a> · <a href="${esc(i.fichier)}" download="${esc(i.titre)}">Télécharger</a>`:'<span class="mute">—</span>'}];
  C.filters=[{k:'type',l:'Type',o:COFFRE_TYPES}];
  C.summary=a=>{const S=a.map(vStat);return `<span>Documents <b>${a.length}</b></span><span>Expirés <b class="${S.some(s=>s.k==='bad')?'bad':''}">${S.filter(s=>s.k==='bad').length}</b></span><span>À renouveler <b class="${S.some(s=>s.k==='warn')?'warn':''}">${S.filter(s=>s.k==='warn').length}</b></span><span>Sans pièce jointe <b>${a.filter(i=>!i.fichier).length}</b></span>`};
 }

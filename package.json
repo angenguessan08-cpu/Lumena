@@ -1,0 +1,16 @@
+{
+  "name": "lumena",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LUMINA / LUMENA — pilotage financier personnel (PWA hors-ligne). Aucune dépendance d'exécution.",
+  "scripts": {
+    "test": "node --test",
+    "serve": "node tools/serve.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

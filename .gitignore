@@ -1,0 +1,16 @@
+# Données personnelles : ne jamais publier
+data-privee/
+*.xlsx
+*.xls
+*.csv
+
+# Anciennes versions / sauvegardes
+docs/old/
+*.bak*
+
+# Divers
+node_modules/
+docs/mobile/node_modules/
+.DS_Store
+Thumbs.db
+.env

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.anthropic.com https://api.open-meteo.com; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,8 +17,41 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="stylesheet" href="style.css">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('lumina.theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}
-try{if(document.documentElement.dataset.theme==='light')document.querySelector('meta[name=theme-color]').setAttribute('content','#f4f1f8')}catch(e){}</script>
+<script src="theme-init.js"></script>
+<!-- Tous les scripts applicatifs sont « defer » : téléchargés en parallèle dès l'en-tête, exécutés dans l'ordre après l'analyse du HTML. -->
+<script defer src="i18n_dict.js"></script>
+<script defer src="i18n_dict2.js"></script>
+<script defer src="i18n_dict3.js"></script>
+<script defer src="i18n_dict4.js"></script>
+<script defer src="i18n_dict5.js"></script>
+<script defer src="i18n.js"></script>
+<script defer src="app.js"></script>
+<script defer src="modules2.js"></script>
+<script defer src="modules3.js"></script>
+<script defer src="modules4.js"></script>
+<script defer src="modules5.js"></script>
+<script defer src="modules6.js"></script>
+<script defer src="modules7.js"></script>
+<script defer src="modules8.js"></script>
+<script defer src="modules9.js"></script>
+<script defer src="modules10.js"></script>
+<script defer src="modules11.js"></script>
+<script defer src="modules12.js"></script>
+<script defer src="modules13.js"></script>
+<script defer src="modules14.js"></script>
+<script defer src="import-parser.js"></script>
+<script defer src="modules15.js"></script>
+<script defer src="storage.js"></script>
+<script defer src="backup.js"></script>
+<script defer src="sandbox.js"></script>
+<script defer src="help-content.js"></script>
+<script defer src="modules16.js"></script>
+<script defer src="modules17.js"></script>
+<script defer src="modules18.js"></script>
+<script defer src="modules19.js"></script>
+<script defer src="pwa.js"></script>
+<script defer src="auth.js"></script>
+<script defer src="sw-register.js"></script>
 </head>
 <body class="locked">
 <div id="auth"></div>
@@ -25,11 +59,12 @@ try{if(document.documentElement.dataset.theme==='light')document.querySelector('
   <nav id="nav" aria-label="Menu principal"></nav>
   <div id="content">
     <header id="top">
-      <button id="topadd" class="ghost" aria-label="Ajout rapide"></button>
-      <button id="refresh" class="ghost icon" aria-label="Actualiser les données"></button>
-      <button id="bell" class="ghost icon" aria-label="Alertes"></button>
-      <button id="theme" class="ghost icon" aria-label="Changer de thème"></button>
-      <button id="tu" class="ghost chipuser" aria-label="Mon compte"></button>
+      <button id="topadd" class="ghost" aria-label="Ajout rapide" title="Ajout rapide d’une écriture ou d’un élément"></button>
+      <button id="refresh" class="ghost icon" aria-label="Actualiser les données" title="Actualiser les données"></button>
+      <button id="bell" class="ghost icon" aria-label="Alertes" title="Alertes et échéances"></button>
+      <button id="help" class="ghost icon" aria-label="Aide et visite guidée" title="Aide : mode d’emploi et visite guidée"></button>
+      <button id="theme" class="ghost icon" aria-label="Changer de thème" title="Changer de thème (clair / sombre)"></button>
+      <button id="tu" class="ghost chipuser" aria-label="Mon compte" title="Mon compte et réglages"></button>
       <button id="lo" class="ghost icon" aria-label="Se déconnecter" title="Se déconnecter"></button>
     </header>
     <main id="main"></main>
@@ -37,28 +72,5 @@ try{if(document.documentElement.dataset.theme==='light')document.querySelector('
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px;font-family:sans-serif">LUMINA a besoin de JavaScript pour fonctionner : activez-le dans votre navigateur.</p></noscript>
-<script src="i18n_dict.js"></script>
-<script src="i18n_dict2.js"></script>
-<script src="i18n_dict3.js"></script>
-<script src="i18n_dict4.js"></script>
-<script src="i18n_dict5.js"></script>
-<script src="i18n.js"></script>
-<script src="app.js"></script>
-<script src="modules2.js"></script>
-<script src="modules3.js"></script>
-<script src="modules4.js"></script>
-<script src="modules5.js"></script>
-<script src="modules6.js"></script>
-<script src="modules7.js"></script>
-<script src="modules8.js"></script>
-<script src="modules9.js"></script>
-<script src="modules10.js"></script>
-<script src="modules11.js"></script>
-<script src="modules12.js"></script>
-<script src="modules13.js"></script>
-<script src="modules14.js"></script>
-<script src="pwa.js"></script>
-<script src="auth.js"></script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});</script>
 </body>
 </html>
